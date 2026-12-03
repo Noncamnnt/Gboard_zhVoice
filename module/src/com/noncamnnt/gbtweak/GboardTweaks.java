@@ -97,7 +97,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
     private static volatile boolean receiverRegistered = false;
     private static volatile ClassLoader targetCl = null;
     private static volatile boolean trad = false;
-    private static volatile boolean voice = false;
+    private static volatile boolean voice = true;
     private static volatile Object voiceController = null;
     private static volatile long voicePanelAt = 0;
     private static volatile boolean voiceSession = false;
@@ -906,7 +906,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
         try {
             SharedPreferences sharedPreferences = context.getSharedPreferences(PREF, 0);
             trad = sharedPreferences.getBoolean(KEY_TRAD, false);
-            voice = sharedPreferences.getBoolean(KEY_VOICE, false);
+            voice = sharedPreferences.getBoolean(KEY_VOICE, true);
             menuAtTop = sharedPreferences.getBoolean("menu_top", true);
         } catch (Throwable th) {
             log("读状态失败: " + th);

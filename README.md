@@ -7,7 +7,7 @@
 
 ## 下载
 
-[下载 Gboard_zhVoice-v2.8.1.apk](https://github.com/Noncamnnt/Gboard_zhVoice/releases/download/v2.8.1/Gboard_zhVoice-v2.8.1.apk)
+[下载 Gboard_zhVoice-v2.8.2.apk](https://github.com/Noncamnnt/Gboard_zhVoice/releases/download/v2.8.2/Gboard_zhVoice-v2.8.2.apk)
 
 ## 维护说明
 
@@ -19,11 +19,7 @@
 
 1. 安装模块 APK，在 LSPosed 启用模块，确认推荐作用域 Gboard（`com.google.android.inputmethod.latin`）已勾选，然后重启 Gboard 进程。
 2. 打开「Gboard 增强」，授予录音权限，在测试输入框里弹出一次 Gboard。每次更新模块后也执行一次这步。
-3. 键盘弹出后，通过 ADB 启用搜狗语音。随后即可在 Gboard 的九宫格菜单中选择「语音输入」或「繁体中文」。
-
-```sh
-adb shell am broadcast -a com.noncamnnt.gbtweak.VOICE_ON -p com.google.android.inputmethod.latin
-```
+3. 在 Gboard 的九宫格菜单中选择「语音输入」或「繁体中文」。搜狗语音默认开启。此前已保存的关闭选择会保留。
 
 语音输入会把会话中的录音发送到搜狗语音识别服务。
 
