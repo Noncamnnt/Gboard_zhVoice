@@ -5,6 +5,12 @@
 - **搜狗语音输入** · 点击「语音输入」后开始识别，识别结果会输入当前编辑框。语音默认按需启动，结束后自动断开服务。
 - **繁简中文切换** · 点击「繁体中文」可切换简体与繁体输入。两个按钮都可在 Gboard 的工具栏编辑界面拖放，位置由 Gboard 保存。
 
+## 下载
+
+[下载 Gboard_zhVoice-v2.8.apk](https://github.com/Noncamnnt/Gboard_zhVoice/releases/download/v2.8/Gboard_zhVoice-v2.8.apk)
+
+新版包名为 `com.noncamnnt.gbtweak`。Android 会将新版视为新应用。旧版用户请先在 LSPosed 停用旧模块，再启用新版并重新授予录音权限。
+
 ## 维护说明
 
 本仓库按现状分享，作者没有后续维护或更新计划。遇到 Bug、功能失效，或想适配新版 Gboard，欢迎直接 Fork，自行修改和维护。
@@ -18,7 +24,7 @@
 3. 键盘弹出后，通过 ADB 启用搜狗语音。随后即可在 Gboard 的九宫格菜单中选择「语音输入」或「繁体中文」。
 
 ```sh
-adb shell am broadcast -a com.flowpher.gbtweak.VOICE_ON -p com.google.android.inputmethod.latin
+adb shell am broadcast -a com.noncamnnt.gbtweak.VOICE_ON -p com.google.android.inputmethod.latin
 ```
 
 语音输入会把会话中的录音发送到搜狗语音识别服务。

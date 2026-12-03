@@ -1,4 +1,4 @@
-package com.flowpher.sogouvoice;
+package com.noncamnnt.sogouvoice;
 
 import android.Manifest;
 import android.app.Notification;
@@ -24,14 +24,14 @@ import android.os.RemoteException;
 import android.os.SystemClock;
 import android.util.Log;
 
-import com.flowpher.sogou.SogouAsrClient;
+import com.noncamnnt.sogou.SogouAsrClient;
 
 import java.util.Arrays;
 
 /** One voice session per Gboard binding, with an optional foreground standby mode. */
 public final class SogouVoiceService extends Service {
-    public static final String ACTION_KEEPALIVE = "com.flowpher.sogouvoice.KEEPALIVE";
-    public static final String ACTION_STOP_KEEPALIVE = "com.flowpher.sogouvoice.STOP_KEEPALIVE";
+    public static final String ACTION_KEEPALIVE = "com.noncamnnt.sogouvoice.KEEPALIVE";
+    public static final String ACTION_STOP_KEEPALIVE = "com.noncamnnt.sogouvoice.STOP_KEEPALIVE";
 
     private static final int MSG_HELLO = 1;
     private static final int MSG_TEXT = 2;
@@ -131,7 +131,7 @@ public final class SogouVoiceService extends Service {
         channel.setShowBadge(false);
         manager.createNotificationChannel(channel);
         PendingIntent open = PendingIntent.getActivity(this, 2,
-                new Intent(this, com.flowpher.gbtweak.MainActivity.class),
+                new Intent(this, com.noncamnnt.gbtweak.MainActivity.class),
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         return new Notification.Builder(this, CHANNEL)
                 .setContentTitle("搜狗语音输入")

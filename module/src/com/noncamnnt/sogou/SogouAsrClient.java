@@ -1,4 +1,4 @@
-package com.flowpher.sogou;
+package com.noncamnnt.sogou;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;

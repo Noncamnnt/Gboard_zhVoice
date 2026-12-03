@@ -1,4 +1,4 @@
-package com.flowpher.sogouvoice;
+package com.noncamnnt.sogouvoice;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;

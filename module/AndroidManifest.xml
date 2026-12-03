@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.flowpher.gbtweak"
-    android:versionCode="9"
-    android:versionName="2.7">
+    package="com.noncamnnt.gbtweak"
+    android:versionCode="10"
+    android:versionName="2.8">
 
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
 
@@ -34,12 +34,12 @@
         </activity>
 
         <service
-            android:name="com.flowpher.sogouvoice.SogouVoiceService"
+            android:name="com.noncamnnt.sogouvoice.SogouVoiceService"
             android:exported="true"
             android:foregroundServiceType="microphone" />
 
         <receiver
-            android:name="com.flowpher.sogouvoice.BootReceiver"
+            android:name="com.noncamnnt.sogouvoice.BootReceiver"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

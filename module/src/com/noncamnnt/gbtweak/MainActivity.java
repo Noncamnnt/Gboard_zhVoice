@@ -1,4 +1,4 @@
-package com.flowpher.gbtweak;
+package com.noncamnnt.gbtweak;
 
 import android.Manifest;
 import android.app.Activity;
@@ -12,7 +12,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.flowpher.sogouvoice.SogouVoiceService;
+import com.noncamnnt.sogouvoice.SogouVoiceService;
 
 /** 模块设置和 Gboard 测试输入框。 */
 public final class MainActivity extends Activity {

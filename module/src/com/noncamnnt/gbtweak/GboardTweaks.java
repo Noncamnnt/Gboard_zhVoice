@@ -1,4 +1,4 @@
-package com.flowpher.gbtweak;
+package com.noncamnnt.gbtweak;
 
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -46,12 +46,12 @@ import java.util.List;
 
 /* JADX INFO: loaded from: classes.dex */
 public final class GboardTweaks implements IXposedHookLoadPackage {
-    private static final String ACTION_STATUS = "com.flowpher.gbtweak.STATUS";
-    private static final String ACTION_TOGGLE = "com.flowpher.gbtweak.TOGGLE";
-    private static final String ACTION_VOICE_OFF = "com.flowpher.gbtweak.VOICE_OFF";
-    private static final String ACTION_VOICE_ON = "com.flowpher.gbtweak.VOICE_ON";
-    private static final String BRIDGE_PKG = "com.flowpher.gbtweak";
-    private static final String BRIDGE_SVC = "com.flowpher.sogouvoice.SogouVoiceService";
+    private static final String ACTION_STATUS = "com.noncamnnt.gbtweak.STATUS";
+    private static final String ACTION_TOGGLE = "com.noncamnnt.gbtweak.TOGGLE";
+    private static final String ACTION_VOICE_OFF = "com.noncamnnt.gbtweak.VOICE_OFF";
+    private static final String ACTION_VOICE_ON = "com.noncamnnt.gbtweak.VOICE_ON";
+    private static final String BRIDGE_PKG = "com.noncamnnt.gbtweak";
+    private static final String BRIDGE_SVC = "com.noncamnnt.sogouvoice.SogouVoiceService";
     private static final String GB = "com.google.android.inputmethod.latin";
     private static final String ACCESS_POINTS_BAR = "com.google.android.libraries.inputmethod.accesspoint.widget.AccessPointsBar";
     private static final String ITEM_TRAD = "traditional_input";
@@ -147,7 +147,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
         if (context == null) {
             log("applyNativePref: 还没有 Context");
         } else {
-            new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.flowpher.gbtweak.GboardTweaks.1
+            new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.noncamnnt.gbtweak.GboardTweaks.1
                 @Override // java.lang.Runnable
                 public void run() {
                     try {
@@ -557,7 +557,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
 
     private void hookBarContext(ClassLoader classLoader) {
         try {
-            XposedBridge.hookAllConstructors(XposedHelpers.findClass(ACCESS_POINTS_BAR, classLoader), new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.5
+            XposedBridge.hookAllConstructors(XposedHelpers.findClass(ACCESS_POINTS_BAR, classLoader), new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.5
                 protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     try {
                         if (GboardTweaks.appCtx == null && methodHookParam.args != null && methodHookParam.args.length != 0 && (methodHookParam.args[0] instanceof Context)) {
@@ -707,7 +707,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
 
     private void hookConnectionCapture(ClassLoader classLoader) {
         try {
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("owy", classLoader), "f", new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.6
+            XposedBridge.hookAllMethods(XposedHelpers.findClass("owy", classLoader), "f", new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.6
                 protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     if (methodHookParam.args == null || methodHookParam.args.length < 1 || !(methodHookParam.args[0] instanceof InputConnection)) {
                         return;
@@ -727,7 +727,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
 
     private void hookDecoderFlag(ClassLoader classLoader) {
         try {
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("com.google.android.apps.inputmethod.libs.chinese.ime.hmm.AbstractHmmChineseDecodeProcessor", classLoader), "a", new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.7
+            XposedBridge.hookAllMethods(XposedHelpers.findClass("com.google.android.apps.inputmethod.libs.chinese.ime.hmm.AbstractHmmChineseDecodeProcessor", classLoader), "a", new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.7
                 protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     if (GboardTweaks.trad && (methodHookParam.method instanceof Method)) {
                         Method method = (Method) methodHookParam.method;
@@ -745,7 +745,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
 
     private void hookDecoderInit(ClassLoader classLoader) {
         try {
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("com.google.android.apps.inputmethod.libs.chinese.ime.hmm.AbstractHmmChineseDecodeProcessor", classLoader), "af", new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.8
+            XposedBridge.hookAllMethods(XposedHelpers.findClass("com.google.android.apps.inputmethod.libs.chinese.ime.hmm.AbstractHmmChineseDecodeProcessor", classLoader), "af", new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.8
                 protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     if (methodHookParam.args == null || methodHookParam.args.length != 3) {
                         return;
@@ -764,7 +764,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
     private void hookImeService(ClassLoader classLoader) {
         try {
             Class<?> imeClass = XposedHelpers.findClass("pbk", classLoader);
-            XposedBridge.hookAllConstructors(imeClass, new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.11
+            XposedBridge.hookAllConstructors(imeClass, new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.11
                 protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     if (GboardTweaks.imeSvc != null || methodHookParam.thisObject == null) {
                         return;
@@ -790,7 +790,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
     private void hookMicKey(ClassLoader classLoader) {
         hookVoiceEvent(classLoader);
         try {
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("kla", classLoader), "g", new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.13
+            XposedBridge.hookAllMethods(XposedHelpers.findClass("kla", classLoader), "g", new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.13
                 protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     try {
                         if (GboardTweaks.voice && methodHookParam.args != null
@@ -812,7 +812,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
 
     private void hookPrefRead(ClassLoader classLoader) {
         try {
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("cei", classLoader), "x", new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.14
+            XposedBridge.hookAllMethods(XposedHelpers.findClass("cei", classLoader), "x", new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.14
                 protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     if (GboardTweaks.trad && methodHookParam.args != null && methodHookParam.args.length == 2) {
                         Object obj = methodHookParam.args[0];
@@ -830,7 +830,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
 
     private void hookVoiceEvent(ClassLoader classLoader) {
         try {
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("kng", classLoader), "m", new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.15
+            XposedBridge.hookAllMethods(XposedHelpers.findClass("kng", classLoader), "m", new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.15
                 protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     try {
                         if (methodHookParam.args == null || methodHookParam.args.length != 1) {
@@ -855,7 +855,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
 
     private void hookVoicePanel(ClassLoader classLoader) {
         try {
-            XposedBridge.hookAllConstructors(XposedHelpers.findClass("khu", classLoader), new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.28
+            XposedBridge.hookAllConstructors(XposedHelpers.findClass("khu", classLoader), new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.28
                 protected void afterHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     try {
                         if (methodHookParam.args == null || methodHookParam.args.length < 2 || methodHookParam.args[1] == null) {
@@ -868,7 +868,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
                             return;
                         }
                         GboardTweaks.log("面板已创建 → 自动开始搜狗语音");
-                        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.flowpher.gbtweak.GboardTweaks.28.1
+                        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.noncamnnt.gbtweak.GboardTweaks.28.1
                             @Override // java.lang.Runnable
                             public void run() {
                                 GboardTweaks.startBridge();
@@ -884,7 +884,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
             log("hook khu 失败: " + th);
         }
         try {
-            XposedBridge.hookAllMethods(XposedHelpers.findClass("khn", classLoader), "h", new XC_MethodHook() { // from class: com.flowpher.gbtweak.GboardTweaks.29
+            XposedBridge.hookAllMethods(XposedHelpers.findClass("khn", classLoader), "h", new XC_MethodHook() { // from class: com.noncamnnt.gbtweak.GboardTweaks.29
                 protected void beforeHookedMethod(XC_MethodHook.MethodHookParam methodHookParam) {
                     if (GboardTweaks.ownFeed || !GboardTweaks.voiceSession) {
                         return;
@@ -947,7 +947,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
         if (obj == null || objArr == null) {
             log("reinitDecoder: 还没记录到初始化参数，下次弹键盘才生效");
         } else {
-            new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.flowpher.gbtweak.GboardTweaks.20
+            new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.noncamnnt.gbtweak.GboardTweaks.20
                 @Override // java.lang.Runnable
                 public void run() {
                     try {
@@ -1272,7 +1272,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
     }
 
     public static void toast(final String str) {
-        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.flowpher.gbtweak.GboardTweaks.24
+        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.noncamnnt.gbtweak.GboardTweaks.24
             @Override // java.lang.Runnable
             public void run() {
                 Context context = GboardTweaks.appCtx;
@@ -1293,7 +1293,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
     }
 
     private static void updatePanel(final String str) {
-        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.flowpher.gbtweak.GboardTweaks.25
+        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.noncamnnt.gbtweak.GboardTweaks.25
             @Override // java.lang.Runnable
             public void run() {
                 TextView textView = GboardTweaks.panelText;
