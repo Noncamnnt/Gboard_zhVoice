@@ -23,6 +23,13 @@ adb shell am broadcast -a com.flowpher.gbtweak.VOICE_ON -p com.google.android.in
 
 语音输入会把会话中的录音发送到搜狗语音识别服务。
 
+## 语音模式
+
+- **按需（默认）** · 点击 Gboard 的语音入口时，键盘连接录音服务。录音结束后解除连接，语音服务退出，空闲进程由 Android 管理。
+- **常驻（可选）** · 在模块设置中点「开启语音常驻（可选）」，语音服务会带着通知在后台待命。按需模式遇到麦克风权限或连接问题时，可以用这个模式。点「切换到按需录音」会停止常驻，下次点语音时再按需连接。
+
+两种模式使用同一个搜狗识别流程，都是在触发语音输入后才开始录音。
+
 ## 构建
 
 需要 Python 3、JDK 21、Android SDK Platform 35 和 Build-Tools 35.0.0。设置环境变量 `JAVA_HOME` 和 `ANDROID_SDK_ROOT`（或 `ANDROID_HOME`），再运行下面的命令。

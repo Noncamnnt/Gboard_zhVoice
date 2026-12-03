@@ -25,12 +25,10 @@ import android.os.Looper;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
-import android.view.WindowManager;
 import android.view.inputmethod.InputConnection;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -87,8 +85,6 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
     private static volatile String lastCommitted = null;
     private static volatile long lastPartialAt = 0;
     private static volatile boolean menuAtTop = true;
-    private static boolean menuPositionPending;
-    private static volatile Object overlayHost = null;
     private static volatile boolean ownFeed = false;
     private static volatile Object panelBox = null;
     private static volatile TextView panelText = null;
@@ -132,15 +128,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
                 GboardTweaks.toast("语音劫持：关");
                 return;
             }
-            if (!GboardTweaks.ACTION_STATUS.equals(action)) {
-                if ("com.flowpher.gbtweak.MENU_TOP".equals(action)) {
-                    GboardTweaks.requestMenuPosition(true);
-                    return;
-                }
-                if ("com.flowpher.gbtweak.MENU_BOTTOM".equals(action)) {
-                    GboardTweaks.requestMenuPosition(false);
-                    return;
-                }
+            if (!ACTION_STATUS.equals(action)) {
                 return;
             }
             StringBuilder sb = new StringBuilder("繁體=");
@@ -149,10 +137,8 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
             sb.append(GboardTweaks.voice);
             sb.append(" 菜單=");
             sb.append(GboardTweaks.itemInjected);
-            sb.append(" 位置=");
-            sb.append(GboardTweaks.menuAtTop ? "置顶" : "置底");
             GboardTweaks.toast(sb.toString());
-            GboardTweaks.log("status: trad=" + GboardTweaks.trad + " voice=" + GboardTweaks.voice + " injected=" + GboardTweaks.itemInjected + " top=" + GboardTweaks.menuAtTop);
+            GboardTweaks.log("status: trad=" + GboardTweaks.trad + " voice=" + GboardTweaks.voice + " injected=" + GboardTweaks.itemInjected);
         }
     }
 
@@ -551,30 +537,20 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
     }
 
     private static void hidePanel() {
-        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.flowpher.gbtweak.GboardTweaks.4
-            @Override // java.lang.Runnable
-            public void run() {
-                try {
-                    Object obj = GboardTweaks.panelBox;
-                    if (obj instanceof View) {
-                        View view = (View) obj;
-                        Object obj2 = GboardTweaks.overlayHost;
-                        if (obj2 instanceof WindowManager) {
-                            try {
-                                ((WindowManager) obj2).removeView(view);
-                            } catch (Throwable unused) {
-                            }
-                        } else if (view.getParent() instanceof ViewGroup) {
-                            ((ViewGroup) view.getParent()).removeView(view);
-                        }
+        new Handler(Looper.getMainLooper()).post(() -> {
+            try {
+                if (panelBox instanceof View) {
+                    View bar = (View) panelBox;
+                    if (bar.getParent() instanceof ViewGroup) {
+                        ((ViewGroup) bar.getParent()).removeView(bar);
                     }
-                } catch (Throwable th) {
-                    GboardTweaks.log("hidePanel 失败: " + th);
                 }
-                Object unused2 = GboardTweaks.panelBox = null;
-                TextView unused3 = GboardTweaks.panelText = null;
-                Object unused4 = GboardTweaks.overlayHost = null;
-                GboardTweaks.restorePanelHost();
+            } catch (RuntimeException e) {
+                log("移除语音条失败: " + e);
+            } finally {
+                panelBox = null;
+                panelText = null;
+                restorePanelHost();
             }
         });
     }
@@ -692,17 +668,6 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
         }
     }
 
-    private static void requestMenuPosition(boolean atTop) {
-        menuAtTop = atTop;
-        menuPositionPending = true;
-        saveState();
-        Object manager = accessPointsManager;
-        if (manager != null) {
-            applyMenuPosition(XposedHelpers.getObjectField(manager, "r"));
-        }
-        toast(atTop ? "菜单项：置顶" : "菜单项：置底");
-    }
-
     private static void applyMenuPosition(Object controller) {
         try {
             Object bar = XposedHelpers.getObjectField(controller, "j");
@@ -716,9 +681,9 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
                     foldable ? RES_FOLDABLE_ACCESS_POINTS_ORDER : RES_ACCESS_POINTS_ORDER, "");
             List<String> savedIds = Arrays.asList(saved.split(";"));
             Object registry = XposedHelpers.getObjectField(controller, "h");
-            boolean moveTrad = (menuPositionPending || !savedIds.contains(ITEM_TRAD))
+            boolean moveTrad = !savedIds.contains(ITEM_TRAD)
                     && Boolean.TRUE.equals(XposedHelpers.callMethod(registry, "containsKey", ITEM_TRAD));
-            boolean moveVoice = (menuPositionPending || !savedIds.contains(ITEM_VOICE))
+            boolean moveVoice = !savedIds.contains(ITEM_VOICE)
                     && Boolean.TRUE.equals(XposedHelpers.callMethod(registry, "containsKey", ITEM_VOICE));
             if (moveTrad || moveVoice) {
                 List<?> visibleItems = (List<?>) XposedHelpers.callMethod(controller, "w");
@@ -735,7 +700,6 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
                 }
                 XposedHelpers.callMethod(controller, "G");
             }
-            menuPositionPending = false;
         } catch (Throwable t) {
             log("保存快捷入口默认位置失败: " + t);
         }
@@ -934,18 +898,6 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
         }
     }
 
-    public static int keyboardHeight(InputMethodService inputMethodService) {
-        int height;
-        try {
-            Window window = inputMethodService.getWindow() == null ? null : inputMethodService.getWindow().getWindow();
-            if (window != null && window.getDecorView() != null && (height = window.getDecorView().getHeight()) > 0) {
-                return height;
-            }
-        } catch (Throwable unused) {
-        }
-        return (int) (inputMethodService.getResources().getDisplayMetrics().density * 300.0f);
-    }
-
     public static void loadState() {
         Context context = appCtx;
         if (context == null) {
@@ -976,8 +928,6 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
             intentFilter.addAction(ACTION_VOICE_ON);
             intentFilter.addAction(ACTION_VOICE_OFF);
             intentFilter.addAction(ACTION_STATUS);
-            intentFilter.addAction("com.flowpher.gbtweak.MENU_TOP");
-            intentFilter.addAction("com.flowpher.gbtweak.MENU_BOTTOM");
             if (Build.VERSION.SDK_INT >= 33) {
                 // RECEIVER_EXPORTED(2)：这样 adb shell 发的调试广播也能收到
                 context.registerReceiver(new Control(), intentFilter, 2);
@@ -1062,7 +1012,7 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
             return;
         }
         try {
-            context.getSharedPreferences(PREF, 0).edit().putBoolean(KEY_TRAD, trad).putBoolean(KEY_VOICE, voice).putBoolean("menu_top", menuAtTop).apply();
+            context.getSharedPreferences(PREF, 0).edit().putBoolean(KEY_TRAD, trad).putBoolean(KEY_VOICE, voice).apply();
         } catch (Throwable th) {
             log("写状态失败: " + th);
         }
@@ -1201,101 +1151,12 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
         }
     }
 
-    private static void showPanel() {
-        new Handler(Looper.getMainLooper()).post(new Runnable() { // from class: com.flowpher.gbtweak.GboardTweaks.21
-            @Override // java.lang.Runnable
-            public void run() {
-                try {
-                    if (GboardTweaks.voiceController != null && System.currentTimeMillis() - GboardTweaks.voicePanelAt < 8000) {
-                        GboardTweaks.log("showPanel: 用 Gboard 自带面板，跳过自绘字幕条");
-                        return;
-                    }
-                    if (!GboardTweaks.showBarInWindow(true) && GboardTweaks.panelBox == null) {
-                        Object obj = GboardTweaks.imeSvc;
-                        if (!(obj instanceof InputMethodService)) {
-                            GboardTweaks.log("showPanel: 没有 IME 窗口，跳过");
-                            return;
-                        }
-                        InputMethodService inputMethodService = (InputMethodService) obj;
-                        float f = inputMethodService.getResources().getDisplayMetrics().density;
-                        GradientDrawable gradientDrawable = new GradientDrawable();
-                        gradientDrawable.setColor(-266329820);
-                        gradientDrawable.setCornerRadius(22.0f * f);
-                        LinearLayout linearLayout = new LinearLayout(inputMethodService);
-                        linearLayout.setOrientation(0);
-                        linearLayout.setBackground(gradientDrawable);
-                        linearLayout.setGravity(16);
-                        int i = (int) (10.0f * f);
-                        float f2 = 8.0f * f;
-                        int i2 = (int) f2;
-                        linearLayout.setPadding((int) (16.0f * f), i, i2, i);
-                        linearLayout.setElevation(f2);
-                        TextView textView = new TextView(inputMethodService);
-                        textView.setText("🎤");
-                        textView.setTextSize(18.0f);
-                        linearLayout.addView(textView);
-                        TextView textView2 = new TextView(inputMethodService);
-                        textView2.setTextColor(-1);
-                        textView2.setTextSize(15.0f);
-                        textView2.setSingleLine(true);
-                        textView2.setEllipsize(TextUtils.TruncateAt.END);
-                        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(0, -2, 1.0f);
-                        layoutParams.leftMargin = i2;
-                        textView2.setText("正在听…");
-                        linearLayout.addView(textView2, layoutParams);
-                        TextView textView3 = new TextView(inputMethodService);
-                        textView3.setText("停止");
-                        textView3.setTextColor(-7686920);
-                        textView3.setTextSize(15.0f);
-                        int i3 = (int) (12.0f * f);
-                        int i4 = (int) (f * 6.0f);
-                        textView3.setPadding(i3, i4, i3, i4);
-                        textView3.setOnClickListener(new View.OnClickListener() { // from class: com.flowpher.gbtweak.GboardTweaks.21.1
-                            @Override // android.view.View.OnClickListener
-                            public void onClick(View view) {
-                                GboardTweaks.stopVoice();
-                            }
-                        });
-                        linearLayout.addView(textView3);
-                        Object unused = GboardTweaks.panelBox = linearLayout;
-                        TextView unused2 = GboardTweaks.panelText = textView2;
-                        if (Settings.canDrawOverlays(inputMethodService)) {
-                            WindowManager windowManager = (WindowManager) inputMethodService.getSystemService("window");
-                            WindowManager.LayoutParams layoutParams2 = new WindowManager.LayoutParams(-1, -2, 2038, 40, -3);
-                            layoutParams2.gravity = 80;
-                            layoutParams2.x = i3;
-                            layoutParams2.width = -1;
-                            layoutParams2.y = GboardTweaks.keyboardHeight(inputMethodService) + i2;
-                            windowManager.addView(linearLayout, layoutParams2);
-                            Object unused3 = GboardTweaks.overlayHost = windowManager;
-                            GboardTweaks.log("showPanel: 已用悬浮窗显示（键盘上方）");
-                            return;
-                        }
-                        Window window = inputMethodService.getWindow() == null ? null : inputMethodService.getWindow().getWindow();
-                        if (window == null) {
-                            Object unused4 = GboardTweaks.panelBox = null;
-                            TextView unused5 = GboardTweaks.panelText = null;
-                            return;
-                        }
-                        View decorView = window.getDecorView();
-                        if (!(decorView instanceof ViewGroup)) {
-                            Object unused6 = GboardTweaks.panelBox = null;
-                            TextView unused7 = GboardTweaks.panelText = null;
-                            return;
-                        }
-                        FrameLayout.LayoutParams layoutParams3 = new FrameLayout.LayoutParams(-1, -2);
-                        layoutParams3.gravity = 48;
-                        layoutParams3.leftMargin = i2;
-                        layoutParams3.rightMargin = i2;
-                        layoutParams3.topMargin = i4;
-                        ((ViewGroup) decorView).addView(linearLayout, layoutParams3);
-                        GboardTweaks.log("showPanel: 无悬浮窗权限，贴在键盘顶部（建议去 App 里授权）");
-                    }
-                } catch (Throwable th) {
-                    GboardTweaks.log("showPanel 失败: " + th);
-                }
-            }
-        });
+    private static boolean showPanel() {
+        if (voiceController != null && System.currentTimeMillis() - voicePanelAt < 8000) {
+            log("使用 Gboard 自带语音面板");
+            return true;
+        }
+        return showBarInWindow(true);
     }
 
     public static void startBridge() {
@@ -1324,8 +1185,11 @@ public final class GboardTweaks implements IXposedHookLoadPackage {
             waitForVoiceToolbar(main);
             return;
         }
-        showPanel();
-        beginVoiceSession();
+        if (showPanel()) {
+            beginVoiceSession();
+        } else {
+            waitForVoiceToolbar(main);
+        }
     }
 
     private static void waitForVoiceToolbar(Handler main) {
