@@ -9,8 +9,6 @@
 
 [下载 Gboard_zhVoice-v2.8.1.apk](https://github.com/Noncamnnt/Gboard_zhVoice/releases/download/v2.8.1/Gboard_zhVoice-v2.8.1.apk)
 
-模块包名为 `com.noncamnnt.gbtweak`。从早期包名迁移时，Android 会将它视为新应用，请先在 LSPosed 停用旧模块，再启用新版并重新授予录音权限。
-
 ## 维护说明
 
 本仓库按现状分享，作者没有后续维护或更新计划。遇到 Bug、功能失效，或想适配新版 Gboard，欢迎直接 Fork，自行修改和维护。
